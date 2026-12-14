@@ -1,0 +1,25 @@
+services:
+  nascomic:
+    build: .
+    container_name: nascomic
+    restart: unless-stopped
+    ports:
+      - "18890:18890"
+    environment:
+      - TZ=Asia/Shanghai
+      - NASCOMIC_PORT=18890
+      - NASCOMIC_DATA_DIR=/data
+      # Zero-config mode: mount your comic folder to /comics (subfolders auto-become libraries!)
+      - NASCOMIC_COMIC_DIR=/comics
+      # Optional: set API token for remote access (leave empty for open LAN access)
+      - NASCOMIC_API_TOKEN=
+      - NASCOMIC_LAN_NO_AUTH=true
+      # Optional: set true to protect all auto-discovered libraries as read-only
+      - NASCOMIC_READONLY=false
+    volumes:
+      # [EDIT THIS LINE] Point to your comic folder on the host / NAS:
+      - /path/to/your/comics:/comics
+      # Persistent SQLite DB, cover thumbnail cache, and optional OTA APKs (SSD recommended):
+      - ./data:/data
+      # Optional: uncomment to use custom multi-library config.yaml (takes priority over NASCOMIC_COMIC_DIR):
+      # - ./config.yaml:/app/config.yaml:ro

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Stylized open manga book with pink accent -->
+    <path
+        android:fillColor="#FB7299"
+        android:pathData="M24,34 C24,30.7 26.7,28 30,28 L52,28 C53.1,28 54,28.9 54,30 L54,78 C54,79.1 53.1,80 52,80 L30,80 C26.7,80 24,77.3 24,74 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M30,34 L50,34 L50,74 L30,74 Z" />
+    <path
+        android:fillColor="#FB7299"
+        android:pathData="M54,30 C54,28.9 54.9,28 56,28 L78,28 C81.3,28 84,30.7 84,34 L84,74 C84,77.3 81.3,80 78,80 L56,80 C54.9,80 54,79.1 54,78 Z" />
+    <path
+        android:fillColor="#FFE4EC"
+        android:pathData="M58,34 L78,34 L78,74 L58,74 Z" />
+    <!-- Manga panel lines -->
+    <path
+        android:fillColor="#151621"
+        android:pathData="M33,40 L47,40 L47,51 L33,51 Z" />
+    <path
+        android:fillColor="#FB7299"
+        android:pathData="M33,55 L47,55 L47,68 L33,68 Z" />
+    <path
+        android:fillColor="#151621"
+        android:pathData="M61,40 L75,40 L75,58 L61,58 Z" />
+    <path
+        android:fillColor="#FFB020"
+        android:pathData="M61,62 L75,62 L75,68 L61,68 Z" />
+</vector>

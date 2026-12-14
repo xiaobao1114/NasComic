@@ -1,0 +1,98 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  server-check:
+    name: Server Syntax & Smoke Test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install server dependencies
+        run: pip install -r server/requirements.txt
+
+      - name: Python syntax check
+        run: python3 -m py_compile server/comic_server.py
+
+      - name: Headless server smoke test
+        run: |
+          python3 - <<'PY'
+          import io, json, os, subprocess, sys, tempfile, time, urllib.request, zipfile
+          from PIL import Image
+
+          with tempfile.TemporaryDirectory(prefix="nascomic_ci_") as tmp:
+              comics_dir = os.path.join(tmp, "comics")
+              data_dir = os.path.join(tmp, "data")
+              os.makedirs(comics_dir, exist_ok=True)
+              os.makedirs(data_dir, exist_ok=True)
+
+              buf = io.BytesIO()
+              Image.new("RGB", (120, 180), (251, 114, 153)).save(buf, format="JPEG")
+              with zipfile.ZipFile(os.path.join(comics_dir, "demo_sample.cbz"), "w") as zf:
+                  zf.writestr("001.jpg", buf.getvalue())
+
+              proc = subprocess.Popen(
+                  [sys.executable, "server/comic_server.py", "--comic-dir", comics_dir, "--data-dir", data_dir, "--port", "18991"],
+                  stdout=subprocess.PIPE,
+                  stderr=subprocess.STDOUT,
+              )
+              try:
+                  for _ in range(30):
+                      try:
+                          with urllib.request.urlopen("http://127.0.0.1:18991/api/health", timeout=2) as r:
+                              if r.status == 200:
+                                  break
+                      except Exception:
+                          time.sleep(0.25)
+
+                  for path in ("/", "/api/health", "/api/config", "/api/comics", "/api/state"):
+                      with urllib.request.urlopen(f"http://127.0.0.1:18991{path}", timeout=5) as r:
+                          assert r.status == 200, f"{path} returned {r.status}"
+                          body = r.read()
+                          if path.startswith("/api/"):
+                              data = json.loads(body.decode("utf-8"))
+                              assert data.get("ok") is True, f"{path} not ok: {data}"
+                              if path == "/api/comics":
+                                  assert len(data["comics"]) == 1, f"expected 1 comic, got {len(data['comics'])}"
+                  print("Smoke test passed!")
+              finally:
+                  proc.terminate()
+                  proc.wait(timeout=5)
+          PY
+
+  android-build:
+    name: Android Debug APK Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build Debug APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Upload Debug APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NasComic-debug-apk
+          path: android/app/build/outputs/apk/debug/*.apk

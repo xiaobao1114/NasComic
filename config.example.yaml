@@ -1,0 +1,82 @@
+# NasComic Configuration Template / 配置文件模板
+# Copy to config.yaml and edit library paths to match your NAS or server.
+# 复制为 config.yaml 并修改漫画库路径后即可启动。
+
+server:
+  host: "0.0.0.0"
+  port: 18890
+
+  # Optional API Token for remote/external access (Header: Authorization: Bearer <token> or X-API-Token).
+  # Leave empty ("") for passwordless LAN-only access.
+  # 远程访问令牌（可选）。留空表示免密访问（适合仅内网使用）。
+  api_token: ""
+
+  # When api_token is set, allow passwordless access from private LAN IPs (10.x / 172.16.x / 192.168.x / 127.x).
+  # Set to false to require api_token on ALL connections including LAN.
+  # 开启 api_token 后，是否允许局域网内网 IP 免密访问（设为 false 则内外网均需令牌）。
+  lan_no_auth: true
+
+  # Optional: force token check whenever the incoming Host / X-Forwarded-Host matches this domain.
+  # 可选：指定公网反向代理域名，命中该域名时强制校验令牌。
+  remote_host: ""
+
+storage:
+  # Stores SQLite DB (comic_state.db), cover cache (cache/), and optional Android OTA APKs (apks/).
+  # 存放数据库、封面缩略图缓存与可选的 Android OTA 更新包（建议放在 SSD 上）。
+  data_dir: "./data"
+
+# Define one or more comic libraries / 自定义一个或多个漫画书库
+# - id: unique slug (letters, digits, underscore, hyphen) / 唯一标识
+# - name: display tab name in Web UI & Android App / 界面显示名称
+# - path: absolute directory path containing .cbz / .zip / .epub / .pdf / 漫画目录路径
+# - readonly: true = protected (API returns 403 on delete, UI hides delete button) / 只读保护
+# - series_mode: true = group by top-level subfolder as series & sort naturally by volume / 系列分卷模式
+libraries:
+  - id: "manga"
+    name: "日漫精读"
+    path: "/comics/manga"
+    readonly: true
+    series_mode: true
+
+  - id: "comics"
+    name: "漫画收藏"
+    path: "/comics/comics"
+    readonly: true
+    series_mode: false
+
+  - id: "inbox"
+    name: "待整理"
+    path: "/comics/inbox"
+    readonly: false
+    series_mode: false
+
+# Optional: clean up ugly folder names into neat series names (used when series_mode: true)
+# 可选：将目录名映射为简洁的系列名称
+series_aliases: {}
+  # "01_My_Series_Raw": "My Series"
+
+# Optional: customize filename keyword -> auto-tag dictionary
+# Prefix a keyword with "re:" to use a custom regular expression.
+# 可选：自定义文件名关键词自动打标规则（支持中英文关键词，前缀 "re:" 可写正则）
+auto_tags:
+  "全彩": ["全彩", "フルカラー", "full color", "full-color", "彩色"]
+  "单行本": ["单行本", "單行本", "tankoubon", "vol.", "volume"]
+  "合集": ["合集", "总集", "總集", "全集", "anthology", "collection", "omnibus"]
+  "短篇": ["短篇", "短編", "oneshot", "one-shot"]
+  "长篇": ["长篇", "長篇", "连载", "連載"]
+  "完结": ["完结", "完結", "completed", "complete"]
+  "汉化": ["汉化", "漢化", "中文", "chinese", "简体", "繁體", "繁体"]
+  "画集": ["画集", "畫集", "artbook", "设定集", "插画集"]
+  "科幻": ["科幻", "sci-fi", "scifi", "赛博", "cyberpunk", "机甲", "太空"]
+  "悬疑": ["悬疑", "懸疑", "suspense", "mystery", "惊悚"]
+  "推理": ["推理", "侦探", "偵探", "detective"]
+  "搞笑": ["搞笑", "喜剧", "喜劇", "comedy", "幽默"]
+  "热血": ["热血", "熱血", "action", "战斗", "戰鬥", "少年"]
+  "日常": ["日常", "slice of life", "治愈", "治癒", "轻松"]
+  "奇幻": ["奇幻", "fantasy", "魔法", "magic", "异世界", "異世界", "冒险"]
+  "历史": ["历史", "歷史", "historical", "战国", "三国"]
+  "恋爱": ["恋爱", "戀愛", "romance", "爱情", "青春"]
+  "校园": ["校园", "校園", "学园", "学園", "school"]
+  "运动": ["运动", "運動", "sports", "篮球", "足球", "排球"]
+  "美食": ["美食", "料理", "cooking", "gourmet"]
+  "经典": ["经典", "經典", "classic", "名作", "典藏"]
